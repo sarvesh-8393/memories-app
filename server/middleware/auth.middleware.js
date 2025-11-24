@@ -1,0 +1,32 @@
+import jwt from 'jsonwebtoken';
+
+const auth = async (req, res, next) => {
+  try {
+    
+
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ message: "No token provided" });
+    }
+
+    const isCustomAuth = token.length < 500;
+
+    let decodedData;
+
+    if (isCustomAuth) {
+      decodedData = jwt.verify(token, 'test');
+      req.userId = decodedData?._id;
+    } else {
+      decodedData = jwt.decode(token);
+      req.userId = decodedData?.sub;
+    }
+
+    next();
+  } catch (error) {
+    console.log("Auth error:", error.message);
+    return res.status(401).json({ message: "Authentication failed" });
+  }
+};
+
+export default auth;
